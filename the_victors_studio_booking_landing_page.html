@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Victors Studio — Dance & Creative Space | Iligan City</title>
+  <meta name="description" content="A purpose-driven dance and creative space in Iligan City for rehearsals, workshops, pageant trainings, and content creation. Book your studio slot online." />
+
+  <!-- Google Fonts: Syne (Editorial Display) & Inter (Clean UI/Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Custom Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0D0D0D',
+            charcoal: '#161616',
+            surface: '#1D1D1D',
+            oak: {
+              DEFAULT: '#C8A97E',
+              light: '#DFC59F',
+              dark: '#A6875B',
+            },
+          },
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar for dark editorial theme */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0D0D0D;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A2A2A;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C8A97E;
+    }
+
+    /* Native date input dark mode styling */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85) sepia(0.2) saturate(1.2) hue-rotate(5deg);
+      cursor: pointer;
+    }
+
+    /* Subtle oak glow for hero & active cards */
+    .oak-glow {
+      box-shadow: 0 0 40px -12px rgba(200, 169, 126, 0.22);
+    }
+
+    /* Modal entrance animation */
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-modal {
+      animation: modalFadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-white font-sans antialiased selection:bg-oak selection:text-obsidian overflow-x-hidden">
+
+  <!-- ==================== STICKY NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 bg-obsidian/85 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Custom SVG Brand Logo -->
+        <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+          <div class="w-11 h-11 rounded-full bg-black border border-white/20 group-hover:border-oak transition-colors flex items-center justify-center shrink-0 shadow-lg">
+            <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="The Victors Studio Logo">
+              <path d="M16 18L30.5 47C31.2 48.4 32.8 48.4 33.5 47L48 18" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M24 18L32 34L40 18" stroke="#C8A97E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span class="block font-display font-bold tracking-wider text-sm sm:text-base text-white">THE VICTORS</span>
+            <span class="block text-[10px] tracking-[0.28em] text-oak uppercase font-medium">Studio • Iligan</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-neutral-300">
+          <a href="#book" class="hover:text-oak transition-colors">Rates</a>
+          <a href="#programs" class="hover:text-oak transition-colors">Programs</a>
+          <a href="#book" class="hover:text-oak transition-colors">Book Now</a>
+          <a href="#policies" class="hover:text-oak transition-colors">Policies</a>
+          <a href="#location" class="hover:text-oak transition-colors">Location</a>
+        </nav>
+
+        <!-- Desktop CTA & Mobile Menu Toggle -->
+        <div class="flex items-center gap-3">
+          <a href="#book" class="hidden sm:inline-flex items-center gap-2 bg-oak hover:bg-oak-light text-obsidian font-semibold text-sm px-5 py-2.5 rounded-full transition-all shadow-md hover:shadow-oak/20">
+            <span>Book a Slot</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </a>
+
+          <!-- Mobile Hamburger -->
+          <button id="mobileMenuBtn" type="button" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl bg-charcoal border border-white/10 text-neutral-200 hover:text-oak focus:outline-none">
+            <svg id="menuIconOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg id="menuIconClose" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobileMenu" class="hidden md:hidden bg-charcoal border-t border-white/10 px-4 pt-3 pb-5 space-y-2">
+      <a href="#book" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-neutral-200 hover:bg-white/5 hover:text-oak">Rates</a>
+      <a href="#programs" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-neutral-200 hover:bg-white/5 hover:text-oak">Programs</a>
+      <a href="#book" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-neutral-200 hover:bg-white/5 hover:text-oak">Book Now</a>
+      <a href="#policies" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-neutral-200 hover:bg-white/5 hover:text-oak">Policies</a>
+      <a href="#location" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-neutral-200 hover:bg-white/5 hover:text-oak">Location</a>
+      <a href="#book" class="mobile-nav-link block text-center mt-3 bg-oak text-obsidian font-semibold text-sm px-5 py-3 rounded-xl">Book a Slot</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="relative pt-14 pb-16 sm:pt-20 sm:pb-24 overflow-hidden">
+      <!-- Subtle Ambient Radial Gradient -->
+      <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[420px] bg-oak/10 blur-[120px] rounded-full"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Hero Copy -->
+          <div class="lg:col-span-7 space-y-6">
+            <!-- Location & Hours Badge -->
+            <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-charcoal border border-white/10 text-xs sm:text-sm text-neutral-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>2/F Alco Bldg, Pala-o, Iligan City</span>
+              <span class="text-white/25">•</span>
+              <span class="text-oak font-medium">Open until 11:30 PM</span>
+            </div>
+
+            <!-- Headline -->
+            <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.06] text-white">
+              Move. Create.<br />
+              <span class="text-oak">Own the Floor.</span>
+            </h1>
+
+            <!-- Subheadline -->
+            <p class="text-base sm:text-lg text-neutral-400 max-w-xl leading-relaxed">
+              A purpose-driven dance and creative space in Iligan City for rehearsals, workshops, pageant trainings, and content creation.
+            </p>
+
+            <!-- Hero CTAs -->
+            <div class="flex flex-col sm:flex-row gap-3.5 pt-2">
+              <a href="#book" class="inline-flex items-center justify-center gap-2 bg-oak hover:bg-oak-light text-obsidian font-semibold px-7 py-3.5 rounded-full transition-all shadow-lg hover:shadow-oak/25">
+                <span>Book Your Session</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+              </a>
+              <a href="#policies" class="inline-flex items-center justify-center gap-2 bg-charcoal hover:bg-surface border border-white/15 text-white font-medium px-7 py-3.5 rounded-full transition-all">
+                <span>View Rates &amp; Policy</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Architectural Studio Visual Card (Pure CSS/SVG — Echoing Wood Floors & Matte Black Mirror Frame) -->
+          <div class="lg:col-span-5">
+            <div class="relative rounded-3xl bg-charcoal border border-white/10 p-6 sm:p-8 oak-glow overflow-hidden">
+              <!-- Minimalist Studio Mirror & Wood Floor Illustration -->
+              <div class="rounded-2xl bg-gradient-to-b from-[#23201D] via-[#191715] to-[#12100E] border border-white/10 p-5 relative overflow-hidden">
+                <!-- Ceiling Track Lights -->
+                <div class="flex justify-center gap-4 mb-5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-oak/90 shadow-[0_0_12px_#C8A97E]"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-oak/90 shadow-[0_0_12px_#C8A97E]"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-oak/90 shadow-[0_0_12px_#C8A97E]"></span>
+                </div>
+                <!-- Matte Black Framed Full-Wall Mirror -->
+                <div class="h-36 sm:h-44 rounded-lg border-[5px] border-black bg-gradient-to-tr from-white/[0.04] via-white/[0.11] to-white/[0.03] relative flex items-center justify-center">
+                  <div class="text-center">
+                    <p class="font-display text-xs tracking-[0.35em] text-white/70 uppercase">THE VICTORS STUDIO</p>
+                    <p class="text-[11px] text-oak/80 mt-1">Full-Wall Mirrors • Warm Wood Flooring</p>
+                  </div>
+                  <!-- Diagonal glass reflection -->
+                  <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent opacity-40"></div>
+                </div>
+                <!-- Warm Oak Floor Representation -->
+                <div class="mt-3 h-10 rounded-b-lg bg-gradient-to-r from-[#8C6D46]/40 via-[#C8A97E]/45 to-[#8C6D46]/40 border-t border-oak/30 flex items-center justify-between px-4 text-[11px] text-oak-light font-medium">
+                  <span>Spacious Practice Floor</span>
+                  <span>Natural + Track Lighting</span>
+                </div>
+              </div>
+
+              <!-- Studio Highlights -->
+              <div class="mt-6 grid grid-cols-2 gap-3 text-xs">
+                <div class="rounded-xl bg-obsidian/70 border border-white/5 p-3.5">
+                  <p class="text-neutral-400">Location</p>
+                  <p class="font-semibold text-white mt-0.5">2/F Alco Building</p>
+                </div>
+                <div class="rounded-xl bg-obsidian/70 border border-white/5 p-3.5">
+                  <p class="text-neutral-400">Payment</p>
+                  <p class="font-semibold text-white mt-0.5">GCash &amp; BDO</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick-Glance Stats Bar -->
+        <div class="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="rounded-2xl bg-charcoal border border-white/10 p-4 sm:p-5 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-oak/10 border border-oak/25 flex items-center justify-center text-oak shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div>
+              <p class="font-display font-bold text-lg text-white">₱250<span class="text-xs font-sans font-normal text-neutral-400">/hr</span></p>
+              <p class="text-xs text-neutral-400">Non-AC Rate</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-charcoal border border-white/10 p-4 sm:p-5 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-oak/10 border border-oak/25 flex items-center justify-center text-oak shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <div>
+              <p class="font-display font-bold text-lg text-white">₱400<span class="text-xs font-sans font-normal text-neutral-400">/hr</span></p>
+              <p class="text-xs text-neutral-400">With AC Rate</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-charcoal border border-white/10 p-4 sm:p-5 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-oak/10 border border-oak/25 flex items-center justify-center text-oak shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div>
+              <p class="font-display font-bold text-lg text-white">2 Hours</p>
+              <p class="text-xs text-neutral-400">Minimum Booking</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-charcoal border border-white/10 p-4 sm:p-5 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-oak/10 border border-oak/25 flex items-center justify-center text-oak shrink-0">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            </div>
+            <div>
+              <p class="font-display font-bold text-lg text-white">5.0 ★</p>
+              <p class="text-xs text-neutral-400">Rated Space</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== INTERACTIVE STUDIO BOOKING SYSTEM ==================== -->
+    <section id="book" class="py-16 sm:py-24 border-t border-white/10 bg-[#101010]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Section Header -->
+        <div class="max-w-2xl mb-12">
+          <p class="text-xs font-semibold tracking-[0.25em] uppercase text-oak mb-2">Online Reservation</p>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">Reserve Your Studio Slot</h2>
+          <p class="text-neutral-400 mt-3 text-sm sm:text-base">
+            Select your preferred rate, schedule, and session details below. Real-time availability prevents double bookings.
+          </p>
+        </div>
+
+        <form id="bookingForm" novalidate class="grid lg:grid-cols-12 gap-8 items-start">
+          <!-- Left Column: 4-Step Booking Flow -->
+          <div class="lg:col-span-8 space-y-8">
+
+            <!-- STEP 1: Choose Rate Tier -->
+            <div class="rounded-3xl bg-charcoal border border-white/10 p-6 sm:p-7">
+              <div class="flex items-center gap-3 mb-5">
+                <span class="w-7 h-7 rounded-full bg-oak text-obsidian font-bold text-xs flex items-center justify-center">1</span>
+                <h3 class="font-display font-bold text-lg sm:text-xl text-white">Choose Rate Tier</h3>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <!-- Tier 1: Non-Aircon -->
+                <button type="button" data-tier="non-ac" data-rate="250" data-label="Standard (Non-Aircon)"
+                  class="tier-card text-left rounded-2xl p-5 border-2 transition-all focus:outline-none bg-obsidian/60 border-white/10 hover:border-white/25">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/10 text-neutral-300 mb-2">Budget Friendly</span>
+                      <h4 class="font-display font-bold text-lg text-white">Standard (Non-Aircon)</h4>
+                    </div>
+                    <div class="tier-check w-5 h-5 rounded-full border border-white/30 flex items-center justify-center shrink-0 mt-1">
+                      <div class="w-2.5 h-2.5 rounded-full bg-oak hidden"></div>
+                    </div>
+                  </div>
+                  <p class="mt-3 font-display font-extrabold text-2xl text-oak">₱250 <span class="text-xs font-sans font-normal text-neutral-400">/ hour</span></p>
+                  <p class="text-xs text-neutral-400 mt-1.5">Min. 2 hours • Well-ventilated space with fans &amp; full mirrors.</p>
+                </button>
+
+                <!-- Tier 2: With Aircon -->
+                <button type="button" data-tier="with-ac" data-rate="400" data-label="Cool Comfort (With Aircon)"
+                  class="tier-card text-left rounded-2xl p-5 border-2 transition-all focus:outline-none bg-obsidian/60 border-oak oak-glow">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-oak/20 text-oak mb-2">Most Popular</span>
+                      <h4 class="font-display font-bold text-lg text-white">Cool Comfort (With Aircon)</h4>
+                    </div>
+                    <div class="tier-check w-5 h-5 rounded-full border border-oak flex items-center justify-center shrink-0 mt-1">
+                      <div class="w-2.5 h-2.5 rounded-full bg-oak"></div>
+                    </div>
+                  </div>
+                  <p class="mt-3 font-display font-extrabold text-2xl text-oak">₱400 <span class="text-xs font-sans font-normal text-neutral-400">/ hour</span></p>
+                  <p class="text-xs text-neutral-400 mt-1.5">Min. 2 hours • Full air-conditioning for intense rehearsals &amp; shoots.</p>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 2: Session Purpose -->
+            <div class="rounded-3xl bg-charcoal border border-white/10 p-6 sm:p-7">
+              <div class="flex items-center gap-3 mb-5">
+                <span class="w-7 h-7 rounded-full bg-oak text-obsidian font-bold text-xs flex items-center justify-center">2</span>
+                <h3 class="font-display font-bold text-lg sm:text-xl text-white">Session Purpose</h3>
+              </div>
+
+              <div id="purposeGroup" class="flex flex-wrap gap-2.5">
+                <button type="button" data-purpose="Dance Rehearsal" class="purpose-btn px-4 py-2.5 rounded-xl text-sm font-medium border transition-all bg-oak text-obsidian border-oak">Dance Rehearsal</button>
+                <button type="button" data-purpose="Workshop / Class" class="purpose-btn px-4 py-2.5 rounded-xl text-sm font-medium border transition-all bg-obsidian/60 text-neutral-300 border-white/10 hover:border-white/25">Workshop / Class</button>
+                <button type="button" data-purpose="Pageant Training" class="purpose-btn px-4 py-2.5 rounded-xl text-sm font-medium border transition-all bg-obsidian/60 text-neutral-300 border-white/10 hover:border-white/25">Pageant Training</button>
+                <button type="button" data-purpose="Content Creation / Shoot" class="purpose-btn px-4 py-2.5 rounded-xl text-sm font-medium border transition-all bg-obsidian/60 text-neutral-300 border-white/10 hover:border-white/25">Content Creation / Shoot</button>
+                <button type="button" data-purpose="Private Practice" class="purpose-btn px-4 py-2.5 rounded-xl text-sm font-medium border transition-all bg-obsidian/60 text-neutral-300 border-white/10 hover:border-white/25">Private Practice</button>
+              </div>
+            </div>
+
+            <!-- STEP 3: Date & Time Selection -->
+            <div class="rounded-3xl bg-charcoal border border-white/10 p-6 sm:p-7 space-y-6">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-oak text-obsidian font-bold text-xs flex items-center justify-center">3</span>
+                <h3 class="font-display font-bold text-lg sm:text-xl text-white">Date &amp; Time</h3>
+              </div>
+
+              <!-- Date Picker & Duration -->
+              <div class="grid sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="bookingDate" class="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">Select Date</label>
+                  <input type="date" id="bookingDate" required
+                    class="w-full rounded-xl bg-obsidian border border-white/15 px-4 py-3 text-sm text-white focus:border-oak focus:outline-none transition-colors" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">Duration (Min. 2 Hours)</label>
+                  <div id="durationGroup" class="grid grid-cols-5 gap-2">
+                    <button type="button" data-hours="2" class="duration-btn py-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-oak text-obsidian border-oak">2h</button>
+                    <button type="button" data-hours="3" class="duration-btn py-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-obsidian text-neutral-300 border-white/15 hover:border-white/30">3h</button>
+                    <button type="button" data-hours="4" class="duration-btn py-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-obsidian text-neutral-300 border-white/15 hover:border-white/30">4h</button>
+                    <button type="button" data-hours="5" class="duration-btn py-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-obsidian text-neutral-300 border-white/15 hover:border-white/30">5h</button>
+                    <button type="button" data-hours="6" class="duration-btn py-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-obsidian text-neutral-300 border-white/15 hover:border-white/30">6h</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Start Time Grid -->
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <label class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Select Start Time (Studio closes at 11:30 PM)</label>
+                  <div class="flex items-center gap-3 text-[11px] text-neutral-400">
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-oak inline-block"></span>Selected</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-white/10 inline-block"></span>Booked</span>
+                  </div>
+                </div>
+
+                <div id="timeSlotsGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
+                  <!-- Populated dynamically via JS -->
+                </div>
+                <p id="timeConflictNote" class="text-xs text-amber-400 mt-3 hidden"></p>
+              </div>
+            </div>
+
+            <!-- STEP 4: Booker Details -->
+            <div class="rounded-3xl bg-charcoal border border-white/10 p-6 sm:p-7 space-y-5">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-oak text-obsidian font-bold text-xs flex items-center justify-center">4</span>
+                <h3 class="font-display font-bold text-lg sm:text-xl text-white">Your Details</h3>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="fullName" class="block text-xs font-medium text-neutral-400 mb-1.5">Full Name *</label>
+                  <input type="text" id="fullName" placeholder="e.g., Marco Reyes" required
+                    class="w-full rounded-xl bg-obsidian border border-white/15 px-4 py-3 text-sm text-white placeholder-neutral-600 focus:border-oak focus:outline-none" />
+                </div>
+                <div>
+                  <label for="mobileNumber" class="block text-xs font-medium text-neutral-400 mb-1.5">Mobile Number *</label>
+                  <input type="tel" id="mobileNumber" placeholder="e.g., 0917 123 4567" required
+                    class="w-full rounded-xl bg-obsidian border border-white/15 px-4 py-3 text-sm text-white placeholder-neutral-600 focus:border-oak focus:outline-none" />
+                </div>
+                <div>
+                  <label for="messengerName" class="block text-xs font-medium text-neutral-400 mb-1.5">Messenger / Facebook Name *</label>
+                  <input type="text" id="messengerName" placeholder="e.g., Marco Reyes" required
+                    class="w-full rounded-xl bg-obsidian border border-white/15 px-4 py-3 text-sm text-white placeholder-neutral-600 focus:border-oak focus:outline-none" />
+                </div>
+                <div>
+                  <label for="estimatedPax" class="block text-xs font-medium text-neutral-400 mb-1.5">Estimated Pax *</label>
+                  <input type="number" id="estimatedPax" min="1" max="40" value="4" required
+                    class="w-full rounded-xl bg-obsidian border border-white/15 px-4 py-3 text-sm text-white focus:border-oak focus:outline-none" />
+                </div>
+              </div>
+
+              <!-- Policy Acknowledgement Checkbox -->
+              <label class="flex items-start gap-3 pt-2 cursor-pointer select-none">
+                <input type="checkbox" id="policyCheck" required
+                  class="mt-1 w-4 h-4 rounded border-white/25 bg-obsidian accent-[#C8A97E] cursor-pointer" />
+                <span class="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+                  I acknowledge the <a href="#policies" class="text-oak underline hover:text-oak-light">Booking Policy</a>: payment must be settled within <strong>4 hours</strong> via GCash or BDO to lock my slot, and cancellations within 4 hours of the session are non-refundable.
+                </span>
+              </label>
+
+              <!-- Inline Validation Error Box -->
+              <div id="formErrorBox" class="hidden rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-3 text-xs sm:text-sm text-red-300"></div>
+            </div>
+          </div>
+
+          <!-- Right Column: Sticky Live Summary Card -->
+          <div class="lg:col-span-4 lg:sticky lg:top-24">
+            <div class="rounded-3xl bg-charcoal border border-white/15 p-6 sm:p-7 oak-glow">
+              <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                <h3 class="font-display font-bold text-lg text-white">Booking Summary</h3>
+                <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-oak/15 text-oak">Live Estimate</span>
+              </div>
+
+              <dl class="mt-5 space-y-3.5 text-sm">
+                <div class="flex justify-between gap-3">
+                  <dt class="text-neutral-400">Rate Tier</dt>
+                  <dd id="summaryTier" class="font-medium text-white text-right">Cool Comfort (With Aircon)</dd>
+                </div>
+                <div class="flex justify-between gap-3">
+                  <dt class="text-neutral-400">Purpose</dt>
+                  <dd id="summaryPurpose" class="font-medium text-white text-right">Dance Rehearsal</dd>
+                </div>
+                <div class="flex justify-between gap-3">
+                  <dt class="text-neutral-400">Date</dt>
+                  <dd id="summaryDate" class="font-medium text-white text-right">—</dd>
+                </div>
+                <div class="flex justify-between gap-3">
+                  <dt class="text-neutral-400">Time Slot</dt>
+                  <dd id="summaryTime" class="font-medium text-oak text-right">Select a start time</dd>
+                </div>
+                <div class="flex justify-between gap-3">
+                  <dt class="text-neutral-400">Duration</dt>
+                  <dd id="summaryDuration" class="font-medium text-white text-right">2 hours</dd>
+                </div>
+              </dl>
+
+              <div class="mt-6 pt-5 border-t border-white/10">
+                <div class="flex items-baseline justify-between">
+                  <span class="text-sm text-neutral-400">Total Amount</span>
+                  <span id="summaryTotal" class="font-display font-extrabold text-3xl text-oak">₱800</span>
+                </div>
+                <p id="summaryBreakdown" class="text-xs text-neutral-500 text-right mt-1">₱400 × 2 hours</p>
+              </div>
+
+              <button type="submit"
+                class="mt-6 w-full bg-oak hover:bg-oak-light text-obsidian font-bold text-sm sm:text-base py-4 rounded-2xl transition-all shadow-lg hover:shadow-oak/25 focus:outline-none">
+                Confirm &amp; Lock Slot
+              </button>
+
+              <p class="text-[11px] text-neutral-500 text-center mt-3.5 leading-relaxed">
+                No card required now. You’ll receive GCash &amp; BDO payment details upon confirmation.
+              </p>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== PROGRAMS & STUDIO USES ==================== -->
+    <section id="programs" class="py-16 sm:py-24 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+          <div class="max-w-2xl">
+            <p class="text-xs font-semibold tracking-[0.25em] uppercase text-oak mb-2">Programs &amp; Rentals</p>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">Built for Every Kind of Movement</h2>
+          </div>
+          <p class="text-sm text-neutral-400 max-w-md">
+            Home of signature community classes and flexible open-floor rentals in the heart of Iligan City.
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- DanzKids -->
+          <div class="rounded-3xl bg-charcoal border border-white/10 p-6 hover:border-oak/40 transition-colors flex flex-col justify-between">
+            <div>
+              <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-oak bg-oak/10 px-3 py-1 rounded-full mb-4">Youth Program</span>
+              <h3 class="font-display font-bold text-xl text-white">DanzKids</h3>
+              <p class="text-sm text-neutral-400 mt-2.5 leading-relaxed">
+                A safe, encouraging foundation for young movers to build rhythm, coordination, and stage confidence.
+              </p>
+            </div>
+            <a href="#book" class="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-oak hover:text-oak-light">
+              Inquire / Book <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <!-- DanzTeens -->
+          <div class="rounded-3xl bg-charcoal border border-white/10 p-6 hover:border-oak/40 transition-colors flex flex-col justify-between">
+            <div>
+              <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-oak bg-oak/10 px-3 py-1 rounded-full mb-4">Next-Gen Training</span>
+              <h3 class="font-display font-bold text-xl text-white">DanzTeens</h3>
+              <p class="text-sm text-neutral-400 mt-2.5 leading-relaxed">
+                High-energy choreography, musicality, and performance coaching tailored for aspiring teen dancers.
+              </p>
+            </div>
+            <a href="#book" class="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-oak hover:text-oak-light">
+              Inquire / Book <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <!-- DanzVibe -->
+          <div class="rounded-3xl bg-charcoal border border-white/10 p-6 hover:border-oak/40 transition-colors flex flex-col justify-between">
+            <div>
+              <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-oak bg-oak/10 px-3 py-1 rounded-full mb-4">Community Groove</span>
+              <h3 class="font-display font-bold text-xl text-white">DanzVibe</h3>
+              <p class="text-sm text-neutral-400 mt-2.5 leading-relaxed">
+                Open-level movement sessions designed to reconnect with yourself through music, sweat, and expression.
+              </p>
+            </div>
+            <a href="#book" class="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-oak hover:text-oak-light">
+              Inquire / Book <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <!-- Open Studio Rentals -->
+          <div class="rounded-3xl bg-gradient-to-b from-charcoal to-obsidian border border-oak/30 p-6 flex flex-col justify-between">
+            <div>
+              <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-obsidian bg-oak px-3 py-1 rounded-full mb-4">Hourly Rental</span>
+              <h3 class="font-display font-bold text-xl text-white">Open Studio Rentals</h3>
+              <p class="text-sm text-neutral-300 mt-2.5 leading-relaxed">
+                Book the entire floor for crew rehearsals, pageant pasarela trainings, workshops, and creative video shoots.
+              </p>
+            </div>
+            <a href="#book" class="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-oak hover:text-oak-light">
+              Reserve a Slot <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TRANSPARENT BOOKING POLICY ==================== -->
+    <section id="policies" class="py-16 sm:py-24 border-t border-white/10 bg-[#101010]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-12">
+          <p class="text-xs font-semibold tracking-[0.25em] uppercase text-oak mb-2">Good to Know</p>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">Transparent Booking Policy</h2>
+          <p class="text-neutral-400 mt-3 text-sm sm:text-base">
+            Simple, fair guidelines so every dancer and creator gets a smooth, uninterrupted session.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <!-- Rule 1 -->
+          <div class="rounded-3xl bg-charcoal border border-white/10 p-6 sm:p-7">
+            <div class="w-11 h-11 rounded-2xl bg-oak/10 border border-oak/25 flex items-center justify-center text-oak mb-5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">2-Hour Minimum Booking</h3>
+            <p class="text-sm text-neutral-400 mt-2.5 leading-relaxed">
+              All studio rentals require a minimum of <strong class="text-white">2 hours</strong> per reservation. Choose between ₱250/hr (Non-Aircon) or ₱400/hr (With Aircon).
+            </p>
+          </div>
+
+          <!-- Rule 2 -->
+          <div class="rounded-3xl bg-charcoal border border-white/10 p-6 sm:p-7">
+            <div class="w-11 h-11 rounded-2xl bg-oak/10 border border-oak/25 flex items-center justify-center text-oak mb-5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">4-Hour Payment Rule</h3>
+            <p class="text-sm text-neutral-400 mt-2.5 leading-relaxed">
+              Settle payment within <strong class="text-white">4 hours</strong> after booking via <strong class="text-white">GCash</strong> or <strong class="text-white">BDO</strong> and send your screenshot via Messenger or SMS. Unpaid slots are automatically cancelled.
+            </p>
+          </div>
+
+          <!-- Rule 3 -->
+          <div class="rounded-3xl bg-charcoal border border-white/10 p-6 sm:p-7">
+            <div class="w-11 h-11 rounded-2xl bg-oak/10 border border-oak/25 flex items-center justify-center text-oak mb-5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Cancellation Policy</h3>
+            <p class="text-sm text-neutral-400 mt-2.5 leading-relaxed">
+              Plans change—just let us know early. Cancellations made <strong class="text-white">within 4 hours</strong> of your scheduled session are <strong class="text-white">non-refundable</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== REVIEWS SECTION ==================== -->
+    <section id="reviews" class="py-16 sm:py-24 border-t border-white/10">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl bg-charcoal border border-white/10 p-8 sm:p-12 text-center relative overflow-hidden">
+          <div class="inline-flex items-center gap-1.5 text-oak mb-4" aria-label="5 out of 5 stars">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-xs font-semibold uppercase tracking-[0.25em] text-neutral-400 mb-6">5.0 ★ Rated Studio</p>
+
+          <blockquote class="font-sans text-lg sm:text-xl text-neutral-100 leading-relaxed max-w-3xl mx-auto">
+            “The studio is really clean and spacious—perfect for our personal practice sessions. We rent it regularly and the price is very affordable, which we really appreciate. The place is well-maintained and comfortable, making it easy to focus and enjoy our practice time. Definitely recommending this studio to anyone looking for a budget-friendly space!”
+          </blockquote>
+
+          <div class="mt-7">
+            <p class="font-display font-bold text-white">Aries Entertainment PH</p>
+            <p class="text-xs text-neutral-400 mt-0.5">Verified Regular Client • Iligan City</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== LOCATION & CONTACT FOOTER ==================== -->
+  <footer id="location" class="border-t border-white/10 bg-[#0A0A0A] pt-16 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+        <!-- Brand & About -->
+        <div class="md:col-span-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-black border border-white/20 flex items-center justify-center">
+              <svg viewBox="0 0 64 64" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16 18L30.5 47C31.2 48.4 32.8 48.4 33.5 47L48 18" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M24 18L32 34L40 18" stroke="#C8A97E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div>
+              <span class="block font-display font-bold tracking-wider text-white">THE VICTORS STUDIO</span>
+              <span class="block text-[10px] tracking-[0.25em] text-oak uppercase">Iligan City</span>
+            </div>
+          </div>
+          <p class="text-sm text-neutral-400 leading-relaxed max-w-sm">
+            A purpose-driven dance and creative space empowering dancers, performers, and content creators in Iligan City.
+          </p>
+        </div>
+
+        <!-- Location -->
+        <div class="md:col-span-4 space-y-3">
+          <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white">Visit the Studio</h4>
+          <p class="text-sm text-neutral-300 leading-relaxed">
+            2nd Floor, Alco Building, Quezon Ave. Extension, Pala-o, Iligan City<br />
+            <span class="text-neutral-400">(Fronting Special Appliances)</span>
+          </p>
+          <p class="text-xs text-neutral-400">
+            <strong class="text-neutral-200">Landmarks:</strong> Black Bell Coffee, Montelibano Clinic
+          </p>
+          <a href="https://maps.app.goo.gl/ManreWbXccD6Mv5q9" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 mt-2 px-4 py-2.5 rounded-xl bg-charcoal hover:bg-surface border border-white/15 text-xs font-semibold text-oak transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>Open in Google Maps</span>
+          </a>
+        </div>
+
+        <!-- Contacts & Socials -->
+        <div class="md:col-span-3 space-y-3">
+          <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white">Contact Us</h4>
+          <ul class="space-y-2 text-sm text-neutral-300">
+            <li><a href="tel:09178700568" class="hover:text-oak transition-colors">0917 870 0568</a></li>
+            <li><a href="tel:09541687414" class="hover:text-oak transition-colors">0954 168 7414</a></li>
+            <li><a href="mailto:v.omandam2020@gmail.com" class="hover:text-oak transition-colors break-all">v.omandam2020@gmail.com</a></li>
+          </ul>
+          <div class="pt-2 flex flex-col gap-1.5 text-xs text-neutral-400">
+            <span>IG: <strong class="text-neutral-200">@thevictorsstudio</strong></span>
+            <span>FB: <strong class="text-neutral-200">The Victors Studio</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
+        <p>&copy; 2026 The Victors Studio. All rights reserved.</p>
+        <p>Open Daily until 11:30 PM • Pala-o, Iligan City</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== BOOKING CONFIRMATION & PAYMENT MODAL ==================== -->
+  <div id="confirmationModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="animate-modal w-full max-w-lg rounded-3xl bg-charcoal border border-white/15 p-6 sm:p-8 shadow-2xl my-auto">
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full mb-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Slot Reserved (Pending Payment)
+          </span>
+          <h3 class="font-display font-bold text-2xl text-white">Booking Confirmed!</h3>
+        </div>
+        <button id="closeModalBtn" type="button" aria-label="Close modal" class="p-2 rounded-xl bg-obsidian border border-white/10 text-neutral-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Reference ID & 4-Hour Deadline Notice -->
+      <div class="mt-5 rounded-2xl bg-obsidian border border-white/10 p-4 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-neutral-400">Booking Reference ID</p>
+          <p id="modalRefId" class="font-display font-bold text-lg text-oak tracking-wide">TVS-2026-0000</p>
+        </div>
+        <div class="text-right">
+          <p class="text-[11px] uppercase tracking-wider text-neutral-400">Amount Due</p>
+          <p id="modalTotal" class="font-display font-bold text-lg text-white">₱800</p>
+        </div>
+      </div>
+
+      <div class="mt-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 p-3.5 text-xs text-amber-200 leading-relaxed">
+        <strong>4-Hour Payment Deadline:</strong> Pay within 4 hours to lock your slot. Unpaid bookings are automatically cancelled.
+      </div>
+
+      <!-- Booking Recap -->
+      <div id="modalRecap" class="mt-4 text-xs text-neutral-300 space-y-1 bg-obsidian/50 rounded-2xl p-4 border border-white/5">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- Payment Accounts with Copy-to-Clipboard -->
+      <div class="mt-5 space-y-3">
+        <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Payment Channels</p>
+
+        <!-- GCash -->
+        <div class="flex items-center justify-between gap-3 rounded-2xl bg-obsidian border border-white/10 p-3.5">
+          <div>
+            <p class="text-xs font-semibold text-blue-400">GCash</p>
+            <p class="font-mono text-sm sm:text-base font-semibold text-white">0917 870 0568</p>
+          </div>
+          <button type="button" data-copy="09178700568" class="copy-btn px-3.5 py-2 rounded-xl bg-charcoal hover:bg-oak hover:text-obsidian border border-white/15 text-xs font-semibold text-white transition-all">
+            Copy
+          </button>
+        </div>
+
+        <!-- BDO -->
+        <div class="flex items-center justify-between gap-3 rounded-2xl bg-obsidian border border-white/10 p-3.5">
+          <div>
+            <p class="text-xs font-semibold text-amber-400">BDO Bank Transfer</p>
+            <p class="font-mono text-sm sm:text-base font-semibold text-white">0018 0042 9329</p>
+          </div>
+          <button type="button" data-copy="001800429329" class="copy-btn px-3.5 py-2 rounded-xl bg-charcoal hover:bg-oak hover:text-obsidian border border-white/15 text-xs font-semibold text-white transition-all">
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="mt-6 grid sm:grid-cols-2 gap-3">
+        <a id="messengerBtn" href="https://m.me/" target="_blank" rel="noopener noreferrer"
+          class="flex items-center justify-center gap-2 bg-oak hover:bg-oak-light text-obsidian font-bold text-sm py-3.5 px-4 rounded-2xl transition-colors">
+          <span>Send Proof via Messenger</span>
+        </a>
+        <a id="smsBtn" href="sms:09178700568"
+          class="flex items-center justify-center gap-2 bg-obsidian hover:bg-surface border border-white/15 text-white font-semibold text-sm py-3.5 px-4 rounded-2xl transition-colors">
+          <span>Send via SMS</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    (function () {
+      // ---------- Mobile Navigation Toggle ----------
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      const menuIconOpen = document.getElementById('menuIconOpen');
+      const menuIconClose = document.getElementById('menuIconClose');
+
+      mobileMenuBtn.addEventListener('click', () => {
+        const isHidden = mobileMenu.classList.toggle('hidden');
+        menuIconOpen.classList.toggle('hidden', !isHidden);
+        menuIconClose.classList.toggle('hidden', isHidden);
+      });
+
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          menuIconOpen.classList.remove('hidden');
+          menuIconClose.classList.add('hidden');
+        });
+      });
+
+      // ---------- Booking State ----------
+      const state = {
+        tier: 'with-ac',
+        rate: 400,
+        tierLabel: 'Cool Comfort (With Aircon)',
+        purpose: 'Dance Rehearsal',
+        date: '',
+        startHour: 10, // 10:00 AM default (in 24-hr float, e.g., 21.5 = 9:30 PM)
+        duration: 2,   // Minimum 2 hours
+      };
+
+      // Studio closes at 23.5 (11:30 PM).
+      // Available start times from 8:00 AM (8) to 9:30 PM (21.5)
+      const START_SLOTS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 21.5];
+      // Mock pre-booked hours to demonstrate real-time conflict prevention
+      const MOCK_BOOKED_HOURS = [14, 15, 18, 19]; // 2:00 PM - 4:00 PM & 6:00 PM - 8:00 PM
+      const CLOSING_HOUR = 23.5; // 11:30 PM
+
+      // DOM Elements
+      const dateInput = document.getElementById('bookingDate');
+      const timeSlotsGrid = document.getElementById('timeSlotsGrid');
+      const timeConflictNote = document.getElementById('timeConflictNote');
+      const formErrorBox = document.getElementById('formErrorBox');
+
+      const summaryTier = document.getElementById('summaryTier');
+      const summaryPurpose = document.getElementById('summaryPurpose');
+      const summaryDate = document.getElementById('summaryDate');
+      const summaryTime = document.getElementById('summaryTime');
+      const summaryDuration = document.getElementById('summaryDuration');
+      const summaryTotal = document.getElementById('summaryTotal');
+      const summaryBreakdown = document.getElementById('summaryBreakdown');
+
+      // Format float hour (e.g., 21.5 -> "9:30 PM", 13 -> "1:00 PM")
+      function formatHour(hourFloat) {
+        const hrs = Math.floor(hourFloat);
+        const mins = (hourFloat % 1) === 0.5 ? '30' : '00';
+        const suffix = hrs >= 12 ? 'PM' : 'AM';
+        const displayHr = hrs % 12 === 0 ? 12 : hrs % 12;
+        return `${displayHr}:${mins} ${suffix}`;
+      }
+
+      // Format YYYY-MM-DD into readable date
+      function formatReadableDate(dateStr) {
+        if (!dateStr) return '—';
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      // Check if a given [start, start + duration) conflicts with booked slots or closing time
+      function hasConflict(start, duration) {
+        const end = start + duration;
+        if (end > CLOSING_HOUR) return { conflict: true, reason: 'Exceeds 11:30 PM closing time.' };
+        for (const booked of MOCK_BOOKED_HOURS) {
+          // Each booked slot occupies [booked, booked + 1)
+          if (start < booked + 1 && end > booked) {
+            return { conflict: true, reason: `Overlaps with an existing booking at ${formatHour(booked)}.` };
+          }
+        }
+        return { conflict: false, reason: '' };
+      }
+
+      // Initialize Date Picker (default to tomorrow, block past dates)
+      function initDate() {
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(today.getDate() + 1);
+
+        const toISO = (d) => {
+          const yyyy = d.getFullYear();
+          const mm = String(d.getMonth() + 1).padStart(2, '0');
+          const dd = String(d.getDate()).padStart(2, '0');
+          return `${yyyy}-${mm}-${dd}`;
+        };
+
+        dateInput.min = toISO(today);
+        dateInput.value = toISO(tomorrow);
+        state.date = dateInput.value;
+      }
+
+      // Render Start Time Grid
+      function renderTimeSlots() {
+        timeSlotsGrid.innerHTML = '';
+        START_SLOTS.forEach((slot) => {
+          const isDirectlyBooked = MOCK_BOOKED_HOURS.includes(slot);
+          const check = hasConflict(slot, state.duration);
+          const isSelected = state.startHour === slot && !check.conflict;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = formatHour(slot);
+
+          if (isDirectlyBooked) {
+            btn.disabled = true;
+            btn.className = 'py-2.5 px-2 rounded-xl text-xs font-medium bg-white/5 text-neutral-600 border border-white/5 cursor-not-allowed line-through';
+            btn.title = 'Already Booked';
+          } else if (check.conflict) {
+            btn.disabled = true;
+            btn.className = 'py-2.5 px-2 rounded-xl text-xs font-medium bg-obsidian/40 text-neutral-600 border border-white/5 cursor-not-allowed';
+            btn.title = check.reason;
+          } else if (isSelected) {
+            btn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold bg-oak text-obsidian border border-oak shadow-md transition-all';
+          } else {
+            btn.className = 'py-2.5 px-2 rounded-xl text-xs font-medium bg-obsidian text-neutral-200 border border-white/15 hover:border-oak/60 transition-all';
+          }
+
+          btn.addEventListener('click', () => {
+            state.startHour = slot;
+            timeConflictNote.classList.add('hidden');
+            renderTimeSlots();
+            updateSummary();
+          });
+
+          timeSlotsGrid.appendChild(btn);
+        });
+      }
+
+      // Update Live Summary Card
+      function updateSummary() {
+        summaryTier.textContent = state.tierLabel;
+        summaryPurpose.textContent = state.purpose;
+        summaryDate.textContent = formatReadableDate(state.date);
+        summaryDuration.textContent = `${state.duration} hours`;
+
+        if (state.startHour !== null) {
+          const endHour = state.startHour + state.duration;
+          summaryTime.textContent = `${formatHour(state.startHour)} – ${formatHour(endHour)}`;
+        } else {
+          summaryTime.textContent = 'Select a start time';
+        }
+
+        const total = state.rate * state.duration;
+        summaryTotal.textContent = `₱${total.toLocaleString('en-PH')}`;
+        summaryBreakdown.textContent = `₱${state.rate.toLocaleString('en-PH')} × ${state.duration} hours`;
+      }
+
+      // Tier Card Selection
+      document.querySelectorAll('.tier-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          state.tier = card.dataset.tier;
+          state.rate = Number(card.dataset.rate);
+          state.tierLabel = card.dataset.label;
+
+          document.querySelectorAll('.tier-card').forEach((c) => {
+            const isCurrent = c === card;
+            c.classList.toggle('border-oak', isCurrent);
+            c.classList.toggle('oak-glow', isCurrent);
+            c.classList.toggle('border-white/10', !isCurrent);
+            const dot = c.querySelector('.tier-check > div');
+            const ring = c.querySelector('.tier-check');
+            dot.classList.toggle('hidden', !isCurrent);
+            ring.classList.toggle('border-oak', isCurrent);
+            ring.classList.toggle('border-white/30', !isCurrent);
+          });
+
+          updateSummary();
+        });
+      });
+
+      // Purpose Selection
+      document.querySelectorAll('.purpose-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.purpose = btn.dataset.purpose;
+          document.querySelectorAll('.purpose-btn').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-oak', active);
+            b.classList.toggle('text-obsidian', active);
+            b.classList.toggle('border-oak', active);
+            b.classList.toggle('bg-obsidian/60', !active);
+            b.classList.toggle('text-neutral-300', !active);
+            b.classList.toggle('border-white/10', !active);
+          });
+          updateSummary();
+        });
+      });
+
+      // Duration Selection
+      document.querySelectorAll('.duration-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.duration = Number(btn.dataset.hours);
+          document.querySelectorAll('.duration-btn').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-oak', active);
+            b.classList.toggle('text-obsidian', active);
+            b.classList.toggle('border-oak', active);
+            b.classList.toggle('bg-obsidian', !active);
+            b.classList.toggle('text-neutral-300', !active);
+            b.classList.toggle('border-white/15', !active);
+          });
+
+          // If current startHour now conflicts with new duration, clear it and notify
+          if (state.startHour !== null) {
+            const check = hasConflict(state.startHour, state.duration);
+            if (check.conflict) {
+              state.startHour = null;
+              timeConflictNote.textContent = `Note: Your previous start time can't fit a ${state.duration}-hour session (${check.reason}). Please pick an available slot.`;
+              timeConflictNote.classList.remove('hidden');
+            } else {
+              timeConflictNote.classList.add('hidden');
+            }
+          }
+
+          renderTimeSlots();
+          updateSummary();
+        });
+      });
+
+      // Date Change
+      dateInput.addEventListener('change', () => {
+        state.date = dateInput.value;
+        updateSummary();
+      });
+
+      // ---------- Form Submission & Confirmation Modal ----------
+      const bookingForm = document.getElementById('bookingForm');
+      const modal = document.getElementById('confirmationModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const modalRefId = document.getElementById('modalRefId');
+      const modalTotal = document.getElementById('modalTotal');
+      const modalRecap = document.getElementById('modalRecap');
+      const smsBtn = document.getElementById('smsBtn');
+
+      bookingForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        formErrorBox.classList.add('hidden');
+
+        const fullName = document.getElementById('fullName').value.trim();
+        const mobileNumber = document.getElementById('mobileNumber').value.trim();
+        const messengerName = document.getElementById('messengerName').value.trim();
+        const estimatedPax = document.getElementById('estimatedPax').value.trim();
+        const policyCheck = document.getElementById('policyCheck').checked;
+
+        if (!state.date) {
+          return showError('Please select a booking date.');
+        }
+        if (state.startHour === null) {
+          return showError('Please select an available start time for your session.');
+        }
+        if (!fullName || !mobileNumber || !messengerName || !estimatedPax) {
+          return showError('Please fill in all required booker details.');
+        }
+        if (!policyCheck) {
+          return showError('Please acknowledge the Booking Policy to continue.');
+        }
+
+        // Generate Reference ID (TVS-2026-XXXX)
+        const randomCode = Math.floor(1000 + Math.random() * 9000);
+        const refId = `TVS-2026-${randomCode}`;
+        const total = state.rate * state.duration;
+        const timeRange = `${formatHour(state.startHour)} – ${formatHour(state.startHour + state.duration)}`;
+        const readableDate = formatReadableDate(state.date);
+
+        modalRefId.textContent = refId;
+        modalTotal.textContent = `₱${total.toLocaleString('en-PH')}`;
+        modalRecap.innerHTML = `
+          <p><strong class="text-white">Booker:</strong> ${escapeHtml(fullName)} (${escapeHtml(estimatedPax)} pax)</p>
+          <p><strong class="text-white">Schedule:</strong> ${readableDate} • ${timeRange} (${state.duration} hrs)</p>
+          <p><strong class="text-white">Tier &amp; Purpose:</strong> ${state.tierLabel} • ${state.purpose}</p>
+        `;
+
+        // Pre-fill SMS link
+        const smsText = encodeURIComponent(
+          `Hi The Victors Studio! Booking Ref: ${refId}. Name: ${fullName}, Date: ${readableDate} (${timeRange}), Tier: ${state.tierLabel}, Total: PHP ${total}. Sending payment proof shortly.`
+        );
+        smsBtn.href = `sms:09178700568?body=${smsText}`;
+
+        // Open Modal
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+      });
+
+      function showError(msg) {
+        formErrorBox.textContent = msg;
+        formErrorBox.classList.remove('hidden');
+        formErrorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
+      }
+
+      closeModalBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      // ---------- Copy-to-Clipboard (iFrame-safe execCommand) ----------
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const textToCopy = btn.dataset.copy;
+          const tempInput = document.createElement('textarea');
+          tempInput.value = textToCopy;
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          try {
+            document.execCommand('copy');
+            const originalText = btn.textContent;
+            btn.textContent = 'Copied!';
+            btn.classList.add('bg-emerald-500', 'text-obsidian', 'border-emerald-500');
+            setTimeout(() => {
+              btn.textContent = originalText;
+              btn.classList.remove('bg-emerald-500', 'text-obsidian', 'border-emerald-500');
+            }, 1800);
+          } catch (err) {
+            btn.textContent = 'Select manually';
+          } finally {
+            document.body.removeChild(tempInput);
+          }
+        });
+      });
+
+      // ---------- Boot ----------
+      initDate();
+      renderTimeSlots();
+      updateSummary();
+    })();
+  </script>
+</body>
+</html>
