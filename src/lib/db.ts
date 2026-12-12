@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { createClient as createWebClient, Client, Row } from "@libsql/client/web";
+import { getEnv } from "./env";
 import {
   BookingStatus,
   DEFAULT_HERO_SLIDES,
@@ -91,8 +92,8 @@ function mapBlockedSlotRow(row: Row): BlockedSlotRow {
 }
 
 async function createLibsqlClient(): Promise<Client> {
-  const remoteUrl = process.env.TURSO_DATABASE_URL?.trim();
-  const authToken = process.env.TURSO_AUTH_TOKEN?.trim();
+  const remoteUrl = getEnv("TURSO_DATABASE_URL");
+  const authToken = getEnv("TURSO_AUTH_TOKEN");
 
   if (remoteUrl) {
     // Use stateless HTTPS fetch for Turso so Cloudflare Workers never hit cross-request WebSocket I/O issues
@@ -301,7 +302,7 @@ async function seedIfEmpty(client: Client) {
 }
 
 export async function getDb(): Promise<Client> {
-  const remoteUrl = process.env.TURSO_DATABASE_URL?.trim();
+  const remoteUrl = getEnv("TURSO_DATABASE_URL");
 
   // Remote Turso (Cloudflare Workers / serverless): always create a fresh
   // stateless HTTP client per request so we never share I/O objects across requests.

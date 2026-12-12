@@ -1,14 +1,15 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { getEnv } from "./env";
 
 export const ADMIN_COOKIE_NAME = "tvs_admin_session";
 
 function getPasscode(): string {
-  return process.env.ADMIN_PASSCODE || "victors2026";
+  return getEnv("ADMIN_PASSCODE") || "victors2026";
 }
 
 function getSecret(): string {
-  return process.env.ADMIN_SESSION_SECRET || "tvs-iligan-studio-session-secret-2026";
+  return getEnv("ADMIN_SESSION_SECRET") || "tvs-iligan-studio-session-secret-2026";
 }
 
 export function verifyPasscode(input: string): boolean {
