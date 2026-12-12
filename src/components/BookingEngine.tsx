@@ -69,6 +69,8 @@ export function BookingEngine({
   const [clientPhone, setClientPhone] = useState("");
   const [clientFb, setClientFb] = useState("");
   const [notes, setNotes] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [privacyConsent, setPrivacyConsent] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -167,6 +169,13 @@ export function BookingEngine({
       return;
     }
 
+    if (!privacyConsent) {
+      setSubmitError(
+        "Please check the Data Privacy consent box before submitting your booking."
+      );
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = await fetch("/api/bookings", {
@@ -182,6 +191,8 @@ export function BookingEngine({
           start_time: startTime,
           duration_hours: durationHours,
           notes,
+          website: honeypot,
+          privacy_consent: privacyConsent,
         }),
       });
       const data = await res.json();
@@ -210,6 +221,8 @@ export function BookingEngine({
     setClientPhone("");
     setClientFb("");
     setNotes("");
+    setHoneypot("");
+    setPrivacyConsent(false);
     fetchAvailability(bookingDate);
   }
 
@@ -549,6 +562,20 @@ export function BookingEngine({
                 className="w-full rounded-xl border border-ink/20 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40 focus:border-bronze focus:outline-none focus:ring-2 focus:ring-bronze/20"
               />
             </div>
+
+            {/* Invisible honeypot field to block automated spam bots */}
+            <div className="hidden" aria-hidden="true">
+              <label htmlFor="website_url">Website</label>
+              <input
+                id="website_url"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -610,9 +637,24 @@ export function BookingEngine({
             </div>
           )}
 
+          {/* Philippine Data Privacy Act (RA 10173) Consent */}
+          <label className="flex items-start gap-2.5 cursor-pointer text-[11px] leading-relaxed text-ink/75">
+            <input
+              type="checkbox"
+              required
+              checked={privacyConsent}
+              onChange={(e) => setPrivacyConsent(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-ink/30 accent-ink shrink-0 cursor-pointer"
+            />
+            <span>
+              I agree that my name, mobile number, and Messenger details will be used
+              solely to process and verify my studio booking (Data Privacy Act · RA 10173).
+            </span>
+          </label>
+
           <button
             type="submit"
-            disabled={submitting || !startTime}
+            disabled={submitting || !startTime || !privacyConsent}
             className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3.5 text-sm font-semibold text-white hover:bg-ink/85 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {submitting ? (

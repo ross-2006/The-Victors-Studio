@@ -26,6 +26,9 @@ import {
   ChevronDown,
   Save,
   ArrowLeft,
+  Download,
+  FileSpreadsheet,
+  DatabaseBackup,
 } from "lucide-react";
 import { BookingRow, BlockedSlotRow, QrSettings } from "@/lib/db";
 import { BookingStatus, HeroSlide, RATE_TIERS, RateTier } from "@/lib/constants";
@@ -555,6 +558,14 @@ export function AdminDashboardClient({
                     />
                     Refresh Data
                   </button>
+                  <a
+                    href="/api/admin/export?format=csv"
+                    onClick={() => setHeaderMenuOpen(false)}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-ink hover:bg-beige transition-colors"
+                  >
+                    <FileSpreadsheet className="h-3.5 w-3.5 text-bronze" />
+                    Export Bookings (CSV)
+                  </a>
                   <Link
                     href="/"
                     onClick={() => setHeaderMenuOpen(false)}
@@ -1254,6 +1265,38 @@ export function AdminDashboardClient({
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        {/* DATA EXPORT & BACKUPS */}
+        <section className="rounded-2xl border border-ink/15 bg-white p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 className="font-display text-lg font-bold text-ink flex items-center gap-2">
+              <DatabaseBackup className="h-5 w-5 text-bronze" />
+              Data Export &amp; Backups
+            </h2>
+            <p className="text-xs text-ink/60 mt-0.5 max-w-xl">
+              Download your bookings &amp; blocked slots as an Excel / Google Sheets
+              spreadsheet (CSV) for monthly accounting, or save a complete JSON backup
+              snapshot anytime.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a
+              href="/api/admin/export?format=csv"
+              className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-white hover:bg-ink/85 transition-colors"
+            >
+              <FileSpreadsheet className="h-4 w-4 text-bronze-light" />
+              Export Bookings (CSV)
+            </a>
+            <a
+              href="/api/admin/export?format=json"
+              className="inline-flex items-center gap-2 rounded-xl border border-ink/20 bg-canvas px-4 py-2.5 text-xs font-semibold text-ink hover:bg-beige transition-colors"
+            >
+              <Download className="h-4 w-4 text-bronze" />
+              Full Backup (JSON)
+            </a>
           </div>
         </section>
       </main>

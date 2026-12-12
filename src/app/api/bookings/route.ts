@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  expireOverdueBookings,
   generateReferenceCode,
   getBookingById,
   getDb,
@@ -10,9 +11,26 @@ import { validateScheduleWindow } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
+const MAX_ACTIVE_HOLDS_PER_PHONE = 2;
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+
+    // Invisible honeypot check to silently reject automated spam bots
+    if (body.website && String(body.website).trim().length > 0) {
+      return NextResponse.json(
+        { error: "Unable to process booking request." },
+        { status: 400 }
+      );
+    }
+
+    if (body.privacy_consent !== true) {
+      return NextResponse.json(
+        { error: "Please accept the Data Privacy consent before submitting." },
+        { status: 400 }
+      );
+    }
 
     const clientName = String(body.client_name ?? "").trim();
     const clientPhone = String(body.client_phone ?? "").trim();
@@ -27,7 +45,8 @@ export async function POST(request: NextRequest) {
     if (!clientName || clientName.length < 2) {
       return NextResponse.json({ error: "Please enter your full name." }, { status: 400 });
     }
-    if (!clientPhone || clientPhone.replace(/\D/g, "").length < 10) {
+    const normalizedPhoneDigits = clientPhone.replace(/\D/g, "");
+    if (!clientPhone || normalizedPhoneDigits.length < 10) {
       return NextResponse.json(
         { error: "Please enter a valid mobile number (e.g., 0917 870 0568)." },
         { status: 400 }
@@ -53,6 +72,26 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: scheduleError }, { status: 400 });
     }
 
+    const db = await getDb();
+    await expireOverdueBookings(db);
+
+    // Prevent fake booking spam from locking out the studio calendar
+    const pendingRes = await db.execute(
+      "SELECT client_phone FROM bookings WHERE status = 'PENDING_PAYMENT'"
+    );
+    const activeHoldsForPhone = pendingRes.rows.filter(
+      (r) => String(r.client_phone).replace(/\D/g, "") === normalizedPhoneDigits
+    ).length;
+
+    if (activeHoldsForPhone >= MAX_ACTIVE_HOLDS_PER_PHONE) {
+      return NextResponse.json(
+        {
+          error: `You already have ${MAX_ACTIVE_HOLDS_PER_PHONE} pending unpaid bookings. Please settle an existing hold before reserving another slot.`,
+        },
+        { status: 429 }
+      );
+    }
+
     if (await hasScheduleConflict(bookingDate, startTime, durationHours)) {
       return NextResponse.json(
         {
@@ -63,7 +102,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const db = await getDb();
     const referenceCode = await generateReferenceCode(db);
     const now = new Date();
     const createdAt = now.toISOString();
