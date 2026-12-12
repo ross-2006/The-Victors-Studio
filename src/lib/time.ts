@@ -126,6 +126,18 @@ export function getAllStartTimeOptions(): string[] {
 }
 
 /**
+ * Generates all 30-minute operating slot blocks from 08:00 up to 23:00
+ * (where 23:00 represents the final 11:00 PM – 11:30 PM studio block).
+ */
+export function getAllOperatingSlotOptions(): string[] {
+  const slots: string[] = [];
+  for (let mins = STUDIO.openHourMinutes; mins < STUDIO.closeHourMinutes; mins += 30) {
+    slots.push(minutesToTime(mins));
+  }
+  return slots;
+}
+
+/**
  * Generates all 30-minute boundary times from 08:00 to 23:30 (for admin slot blocker).
  */
 export function getAllBoundaryTimeOptions(): string[] {

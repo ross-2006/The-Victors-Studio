@@ -24,7 +24,7 @@ import {
   formatDateReadable,
   formatPeso,
   formatTime12h,
-  getAllStartTimeOptions,
+  getAllOperatingSlotOptions,
   getAvailableDurations,
   getManilaTodayISO,
   timeToMinutes,
@@ -76,7 +76,7 @@ export function BookingEngine({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [createdBooking, setCreatedBooking] = useState<BookingRow | null>(null);
 
-  const allStartTimes = useMemo(() => getAllStartTimeOptions(), []);
+  const allOperatingSlots = useMemo(() => getAllOperatingSlotOptions(), []);
 
   const fetchAvailability = useCallback(async (date: string) => {
     setLoadingSlots(true);
@@ -105,10 +105,10 @@ export function BookingEngine({
     fetchAvailability(bookingDate);
   }, [bookingDate, fetchAvailability]);
 
-  // Compute availability & exact visual state for each 30-min start time
+  // Compute availability & exact visual state for each 30-min operating slot (8:00 AM – 11:00 PM)
   const slotOptions = useMemo(() => {
     const isToday = bookingDate === todayISO;
-    return allStartTimes.map((time) => {
+    return allOperatingSlots.map((time) => {
       const mins = timeToMinutes(time);
       const isPast = isToday && mins <= nowMinutes;
       const isOccupied = busyIntervals.some(
@@ -122,13 +122,13 @@ export function BookingEngine({
         mins,
         isPast,
         isOccupied,
-        // Open floor time, but fewer than 2 hours remain before the next booking/class
+        // Open floor time, but fewer than 2 hours remain before the next booking/class or 11:30 PM close
         tooShortToStart: !isPast && !isOccupied && validDurations.length === 0,
         available: validDurations.length > 0,
         validDurations,
       };
     });
-  }, [allStartTimes, bookingDate, todayISO, nowMinutes, busyIntervals]);
+  }, [allOperatingSlots, bookingDate, todayISO, nowMinutes, busyIntervals]);
 
   // Keep selected startTime & duration valid when date/availability changes
   useEffect(() => {
@@ -465,7 +465,7 @@ export function BookingEngine({
                   pillStyle =
                     "border-dashed border-ink/15 bg-canvas text-ink/40 cursor-not-allowed";
                   titleText =
-                    "Open time, but less than 2 hours left before the next booking/class (can still be part of an earlier booking)";
+                    "Open studio time, but less than 2 hours left before the next lock or 11:30 PM closing (can still be part of an earlier booking)";
                 }
 
                 return (
@@ -495,7 +495,7 @@ export function BookingEngine({
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-ink/30 bg-canvas" />
-                &lt; 2 hrs before next lock (cannot start here)
+                &lt; 2 hrs before next lock / 11:30 PM close
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-sm border border-red-200 bg-red-50" />
