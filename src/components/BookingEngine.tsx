@@ -105,18 +105,25 @@ export function BookingEngine({
     fetchAvailability(bookingDate);
   }, [bookingDate, fetchAvailability]);
 
-  // Compute availability for each 30-min start time
+  // Compute availability & exact visual state for each 30-min start time
   const slotOptions = useMemo(() => {
     const isToday = bookingDate === todayISO;
     return allStartTimes.map((time) => {
       const mins = timeToMinutes(time);
       const isPast = isToday && mins <= nowMinutes;
+      const isOccupied = busyIntervals.some(
+        (b) => mins >= b.startMinutes && mins < b.endMinutes
+      );
       const validDurations = isPast
         ? []
         : getAvailableDurations(time, busyIntervals);
       return {
         time,
+        mins,
         isPast,
+        isOccupied,
+        // Open floor time, but fewer than 2 hours remain before the next booking/class
+        tooShortToStart: !isPast && !isOccupied && validDurations.length === 0,
         available: validDurations.length > 0,
         validDurations,
       };
@@ -422,25 +429,78 @@ export function BookingEngine({
 
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
               {slotOptions.map((slot) => {
-                const selected = startTime === slot.time && slot.available;
+                const selectedStart = startTime === slot.time && slot.available;
+                const selectedStartMins = startTime ? timeToMinutes(startTime) : -1;
+                const selectedEndMins =
+                  selectedStartMins >= 0
+                    ? selectedStartMins + durationHours * 60
+                    : -1;
+                const inSelectedSession =
+                  selectedStartMins >= 0 &&
+                  slot.mins > selectedStartMins &&
+                  slot.mins < selectedEndMins;
+
+                let pillStyle =
+                  "border-ink/15 bg-white text-ink hover:border-bronze hover:bg-beige/40";
+                let titleText = "Available start time";
+
+                if (selectedStart) {
+                  pillStyle = "border-ink bg-ink text-white shadow-sm";
+                  titleText = `Session starts at ${formatTime12h(slot.time)}`;
+                } else if (inSelectedSession) {
+                  pillStyle =
+                    "border-bronze bg-bronze/20 text-ink ring-1 ring-bronze/40";
+                  titleText = `Included in your ${formatTime12h(
+                    startTime
+                  )}–${formatTime12h(endTime)} session`;
+                } else if (slot.isOccupied) {
+                  pillStyle =
+                    "border-red-200/80 bg-red-50/70 text-red-400 line-through cursor-not-allowed";
+                  titleText = "Booked or blocked slot";
+                } else if (slot.isPast) {
+                  pillStyle =
+                    "border-ink/5 bg-stone-100 text-ink/30 line-through cursor-not-allowed";
+                  titleText = "Time already passed";
+                } else if (slot.tooShortToStart) {
+                  pillStyle =
+                    "border-dashed border-ink/15 bg-canvas text-ink/40 cursor-not-allowed";
+                  titleText =
+                    "Open time, but less than 2 hours left before the next booking/class (can still be part of an earlier booking)";
+                }
+
                 return (
                   <button
                     key={slot.time}
                     type="button"
                     disabled={!slot.available}
                     onClick={() => setStartTime(slot.time)}
-                    className={`rounded-lg border px-2 py-2 text-xs font-semibold tabular-nums transition-all ${
-                      selected
-                        ? "border-ink bg-ink text-white shadow-sm"
-                        : slot.available
-                        ? "border-ink/15 bg-white text-ink hover:border-bronze hover:bg-beige/40"
-                        : "border-ink/5 bg-stone-100 text-ink/30 line-through cursor-not-allowed"
-                    }`}
+                    title={titleText}
+                    className={`rounded-lg border px-2 py-2 text-xs font-semibold tabular-nums transition-all ${pillStyle}`}
                   >
                     {formatTime12h(slot.time)}
                   </button>
                 );
               })}
+            </div>
+
+            {/* Clear Slot Legend */}
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-ink/60">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm bg-ink" />
+                Start time
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm border border-bronze bg-bronze/25" />
+                Your session window
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-ink/30 bg-canvas" />
+                &lt; 2 hrs before next lock (cannot start here)
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm border border-red-200 bg-red-50" />
+                Booked / Blocked
+              </span>
             </div>
 
             {!loadingSlots && slotOptions.every((s) => !s.available) && (

@@ -188,9 +188,29 @@ async function initSchema(client: Client) {
   if (!hasScreenshot) {
     await client.execute("ALTER TABLE bookings ADD COLUMN payment_screenshot TEXT");
   }
+
+  // Clean up any duplicate blocked_slots created by concurrent cold-start seeding
+  await client.execute(`
+    DELETE FROM blocked_slots
+    WHERE id NOT IN (
+      SELECT MIN(id)
+      FROM blocked_slots
+      GROUP BY block_date, start_time, end_time, reason
+    )
+  `);
 }
 
 async function seedIfEmpty(client: Client) {
+  // Atomic seed lock so concurrent cold-start requests never duplicate seed rows
+  const lockRes = await client.execute({
+    sql: `
+      INSERT OR IGNORE INTO studio_settings (key, value, updated_at)
+      VALUES ('seeded_v1', '1', ?)
+    `,
+    args: [new Date().toISOString()],
+  });
+  if (Number(lockRes.rowsAffected ?? 0) === 0) return;
+
   const bRes = await client.execute("SELECT COUNT(*) AS count FROM bookings");
   const blRes = await client.execute("SELECT COUNT(*) AS count FROM blocked_slots");
   const bookingCount = Number(bRes.rows[0]?.count ?? 0);
