@@ -72,8 +72,9 @@ export async function GET(request: NextRequest) {
     });
   } catch (err) {
     console.error("Admin fetch bookings error:", err);
+    const detail = err instanceof Error ? err.message : String(err);
     return NextResponse.json(
-      { error: "Failed to load admin dashboard data." },
+      { error: `Failed to load admin dashboard data: ${detail}` },
       { status: 500 }
     );
   }

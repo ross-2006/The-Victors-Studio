@@ -51,8 +51,9 @@ export interface QrSettings {
 }
 
 const globalForDb = globalThis as unknown as {
-  __tvsLibsqlClient?: Client;
-  __tvsDbReadyPromise?: Promise<Client>;
+  __tvsLocalClient?: Client;
+  __tvsLocalReady?: Promise<Client>;
+  __tvsRemoteSchemaReady?: boolean;
 };
 
 function mapBookingRow(row: Row): BookingRow {
@@ -131,56 +132,54 @@ async function createLibsqlClient(): Promise<Client> {
 }
 
 async function initSchema(client: Client) {
-  await client.executeMultiple(`
-    CREATE TABLE IF NOT EXISTS bookings (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      reference_code TEXT NOT NULL UNIQUE,
-      client_name TEXT NOT NULL,
-      client_phone TEXT NOT NULL,
-      client_fb TEXT NOT NULL,
-      purpose TEXT NOT NULL,
-      tier TEXT NOT NULL CHECK (tier IN ('NON_AC', 'WITH_AC')),
-      booking_date TEXT NOT NULL,
-      start_time TEXT NOT NULL,
-      duration_hours INTEGER NOT NULL,
-      total_amount INTEGER NOT NULL,
-      status TEXT NOT NULL CHECK (status IN ('PENDING_PAYMENT', 'CONFIRMED', 'CANCELLED', 'EXPIRED')),
-      payment_ref_no TEXT,
-      payment_screenshot TEXT,
-      notes TEXT,
-      created_at TEXT NOT NULL,
-      payment_deadline TEXT NOT NULL
-    );
-
-    CREATE INDEX IF NOT EXISTS idx_bookings_date_status ON bookings (booking_date, status);
-    CREATE INDEX IF NOT EXISTS idx_bookings_ref ON bookings (reference_code);
-
-    CREATE TABLE IF NOT EXISTS blocked_slots (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      block_date TEXT NOT NULL,
-      start_time TEXT NOT NULL,
-      end_time TEXT NOT NULL,
-      reason TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    );
-
-    CREATE INDEX IF NOT EXISTS idx_blocked_slots_date ON blocked_slots (block_date);
-
-    CREATE TABLE IF NOT EXISTS studio_settings (
-      key TEXT PRIMARY KEY,
-      value TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS media_files (
-      folder TEXT NOT NULL,
-      file_name TEXT NOT NULL,
-      mime_type TEXT NOT NULL,
-      data BLOB NOT NULL,
-      created_at TEXT NOT NULL,
-      PRIMARY KEY (folder, file_name)
-    );
-  `);
+  await client.batch(
+    [
+      `CREATE TABLE IF NOT EXISTS bookings (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        reference_code TEXT NOT NULL UNIQUE,
+        client_name TEXT NOT NULL,
+        client_phone TEXT NOT NULL,
+        client_fb TEXT NOT NULL,
+        purpose TEXT NOT NULL,
+        tier TEXT NOT NULL CHECK (tier IN ('NON_AC', 'WITH_AC')),
+        booking_date TEXT NOT NULL,
+        start_time TEXT NOT NULL,
+        duration_hours INTEGER NOT NULL,
+        total_amount INTEGER NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('PENDING_PAYMENT', 'CONFIRMED', 'CANCELLED', 'EXPIRED')),
+        payment_ref_no TEXT,
+        payment_screenshot TEXT,
+        notes TEXT,
+        created_at TEXT NOT NULL,
+        payment_deadline TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS idx_bookings_date_status ON bookings (booking_date, status)`,
+      `CREATE INDEX IF NOT EXISTS idx_bookings_ref ON bookings (reference_code)`,
+      `CREATE TABLE IF NOT EXISTS blocked_slots (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        block_date TEXT NOT NULL,
+        start_time TEXT NOT NULL,
+        end_time TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS idx_blocked_slots_date ON blocked_slots (block_date)`,
+      `CREATE TABLE IF NOT EXISTS studio_settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS media_files (
+        folder TEXT NOT NULL,
+        file_name TEXT NOT NULL,
+        mime_type TEXT NOT NULL,
+        data BLOB NOT NULL,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (folder, file_name)
+      )`,
+    ],
+    "write"
+  );
 
   // Safe migration for any pre-existing SQLite DB missing payment_screenshot
   const colsRes = await client.execute("PRAGMA table_info(bookings)");
@@ -302,19 +301,34 @@ async function seedIfEmpty(client: Client) {
 }
 
 export async function getDb(): Promise<Client> {
-  if (!globalForDb.__tvsDbReadyPromise) {
-    globalForDb.__tvsDbReadyPromise = (async () => {
-      const client = globalForDb.__tvsLibsqlClient ?? (await createLibsqlClient());
-      globalForDb.__tvsLibsqlClient = client;
+  const remoteUrl = process.env.TURSO_DATABASE_URL?.trim();
+
+  // Remote Turso (Cloudflare Workers / serverless): always create a fresh
+  // stateless HTTP client per request so we never share I/O objects across requests.
+  if (remoteUrl) {
+    const client = await createLibsqlClient();
+    if (!globalForDb.__tvsRemoteSchemaReady) {
+      await initSchema(client);
+      await seedIfEmpty(client);
+      globalForDb.__tvsRemoteSchemaReady = true;
+    }
+    return client;
+  }
+
+  // Local Node development (file:data/victors-studio.db)
+  if (!globalForDb.__tvsLocalReady) {
+    globalForDb.__tvsLocalReady = (async () => {
+      const client = globalForDb.__tvsLocalClient ?? (await createLibsqlClient());
+      globalForDb.__tvsLocalClient = client;
       await initSchema(client);
       await seedIfEmpty(client);
       return client;
     })().catch((err) => {
-      globalForDb.__tvsDbReadyPromise = undefined;
+      globalForDb.__tvsLocalReady = undefined;
       throw err;
     });
   }
-  return globalForDb.__tvsDbReadyPromise;
+  return globalForDb.__tvsLocalReady;
 }
 
 export async function expireOverdueBookings(db?: Client): Promise<number> {
